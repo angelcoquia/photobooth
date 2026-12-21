@@ -23,6 +23,12 @@ function strip(offsetX) {
   return ys.map((y, i) => ({ x: offsetX + 40, y, w: 520, h: 460, shot: i }));
 }
 
+function strip4(offsetX) {
+  // 4 landscape 3:2 photos per 2x6 strip
+  const ys = [40, 411, 782, 1153];
+  return ys.map((y, i) => ({ x: offsetX + 40, y, w: 520, h: 347, shot: i }));
+}
+
 const LAYOUTS = [
   {
     id: 'starter-single', name: 'Classic Single', layout: 'single', width: 1800, height: 1200,
@@ -45,6 +51,19 @@ const LAYOUTS = [
       txt('hashtag', ox + 300, 1712, 22, { font: 'Inter' }),
     ]),
     dividers: [[280, 1624, 320, 1624], [880, 1624, 920, 1624]],
+    cutGuides: [{ x1: 600, y1: 0, x2: 600, y2: 1800 }],
+    cropMarks: true,
+  },
+  {
+    id: 'starter-strips4', name: 'Photo Strips 4 (2x6)', layout: 'strip', width: 1200, height: 1800,
+    description: 'Four photos, two identical 2x6 strips side by side on one 4x6. Cut down the middle.',
+    slots: [...strip4(0), ...strip4(600)],
+    texts: [0, 600].flatMap((ox) => [
+      txt('eventName', ox + 300, 1596, 52, { maxWidth: 500 }),
+      txt('date', ox + 300, 1670, 22, { font: 'Inter', weight: '600', uppercase: true, letterSpacing: 6 }),
+      txt('hashtag', ox + 300, 1718, 22, { font: 'Inter' }),
+    ]),
+    dividers: [[280, 1634, 320, 1634], [880, 1634, 920, 1634]],
     cutGuides: [{ x1: 600, y1: 0, x2: 600, y2: 1800 }],
     cropMarks: true,
   },

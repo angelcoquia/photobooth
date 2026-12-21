@@ -16,7 +16,7 @@ Bigger is fine if it keeps the **3:2** shape (e.g. 3600 x 2400). Smaller prints 
 ## 2. Use the sizing guides
 
 In the app: *Admin > Templates > Canva sizing guides* opens a folder with PNGs (also in `assets/sizing-guides/`):
-- `guide-single-1800x1200.png`, `guide-grid-…`, `guide-threeup-…`, `guide-strips-1200x1800.png`: the coloured
+- `guide-single-1800x1200.png`, `guide-grid-…`, `guide-threeup-…`, `guide-strips-1200x1800.png` (3-photo strips), `guide-strips4-1200x1800.png` (4-photo strips): the coloured
   boxes are the photo areas of the starter templates (pixel sizes and positions are written on them).
 - `blank-landscape-1800x1200.png`, `blank-portrait-1200x1800.png`: just the safe zone.
 

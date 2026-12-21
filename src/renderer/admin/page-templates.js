@@ -55,7 +55,7 @@ export async function render(root, ctx, opts = {}) {
   });
   $('#t-guides').addEventListener('click', () => call('templates:openGuides'));
   $('#t-reset').addEventListener('click', async () => {
-    if (!(await confirmBox('Restore starter templates?', 'The 4 starter templates will be reset to their original design. Your own templates are not touched.'))) return;
+    if (!(await confirmBox('Restore starter templates?', 'The starter templates will be reset to their original design. Your own templates are not touched.'))) return;
     await call('templates:resetStarters');
     render(root, ctx);
   });

@@ -53,11 +53,14 @@ test('template store installs starters, imports PNG, exports JSON+PNG', async ()
   const store = new TemplateStore(path.join(d, 'Templates'), path.join(ROOT, 'assets', 'starter-templates'));
   await store.init();
   const list = await store.list();
-  assert.deepStrictEqual(list.map((t) => t.layout), ['single', 'strip', 'grid', 'threeup']);
-  const strips = list.find((t) => t.layout === 'strip');
+  assert.deepStrictEqual(list.map((t) => t.layout), ['single', 'strip', 'strip', 'grid', 'threeup']);
+  const strips = list.find((t) => t.id === 'starter-strips');
   assert.strictEqual(strips.shots, 3);
   assert.strictEqual(strips.slots.length, 6);
   assert.ok(strips.overlayPath && fs.existsSync(strips.overlayPath));
+  const strips4 = list.find((t) => t.id === 'starter-strips4');
+  assert.strictEqual(strips4.shots, 4);
+  assert.strictEqual(strips4.slots.length, 8);
   // import a lone PNG -> needs slot detection
   const imported = await store.importFiles([path.join(ROOT, 'assets', 'starter-templates', 'starter-grid', 'overlay.png')]);
   assert.strictEqual(imported.length, 1);

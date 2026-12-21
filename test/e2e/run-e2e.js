@@ -47,8 +47,9 @@ async function main() {
     // ---- set up an event through the same API the admin uses
     const call = (ch, ...a) => guest.evaluate(([c, x]) => window.booth.call(c, ...x), [ch, a]);
     const templates = await call('templates:list');
-    assert.strictEqual(templates.length, 4, 'four starter templates installed');
-    const stripsT = templates.find((t) => t.layout === 'strip');
+    assert.strictEqual(templates.length, 5, 'five starter templates installed');
+    const stripsT = templates.find((t) => t.layout === 'strip' && t.shots === 3);
+    const strips4T = templates.find((t) => t.layout === 'strip' && t.shots === 4);
     const singleT = templates.find((t) => t.layout === 'single');
     const threeT = templates.find((t) => t.layout === 'threeup');
     const gridT = templates.find((t) => t.layout === 'grid');
@@ -56,6 +57,8 @@ async function main() {
     assert.deepStrictEqual(ev.templateIds, [singleT.id], '1-photo package: one layout only, no guest choice');
     let upd = await call('events:update', ev.id, { templateIds: [gridT.id, stripsT.id] });
     assert.deepStrictEqual(upd.templateIds, [gridT.id], 'a package never mixes photo counts');
+    upd = await call('events:update', ev.id, { templateIds: [gridT.id, strips4T.id] });
+    assert.deepStrictEqual(upd.templateIds, [gridT.id, strips4T.id], '4-photo package can offer Grid and 4-photo strips');
     upd = await call('events:update', ev.id, { templateIds: [stripsT.id, threeT.id] });
     assert.deepStrictEqual(upd.templateIds, [stripsT.id, threeT.id], '3-photo package can offer two designs');
     await call('events:activate', ev.id);
@@ -170,7 +173,7 @@ async function main() {
     const detected = await admin.evaluate(async () => {
       const m = await import('booth://local/app/shared/compositor.js');
       const out = {};
-      for (const name of ['starter-strips', 'starter-grid', 'starter-threeup', 'starter-single']) {
+      for (const name of ['starter-strips', 'starter-strips4', 'starter-grid', 'starter-threeup', 'starter-single']) {
         const img = await m.loadImage(`booth://local/assets/starter-templates/${name}/overlay.png`);
         const w = img.naturalWidth, h = img.naturalHeight;
         out[name] = m.detectSlots(img, w, h).map((s) => [s.shot, s.x, s.y, s.w, s.h]);
@@ -179,6 +182,7 @@ async function main() {
     });
     console.log('detected slots:', JSON.stringify(detected));
     assert.deepStrictEqual(detected['starter-strips'].map((s) => s[0]), [0, 1, 2, 0, 1, 2], 'strips: duplicated shot numbers');
+    assert.deepStrictEqual(detected['starter-strips4'].map((s) => s[0]), [0, 1, 2, 3, 0, 1, 2, 3], '4-photo strips: duplicated shot numbers');
     assert.deepStrictEqual(detected['starter-grid'].map((s) => s[0]), [0, 1, 2, 3], 'grid: four different shots');
     assert.deepStrictEqual(detected['starter-threeup'].map((s) => s[0]), [0, 1, 2]);
     assert.strictEqual(detected['starter-single'].length, 1);
