@@ -48,7 +48,11 @@ async function main() {
     const call = (ch, ...a) => guest.evaluate(([c, x]) => window.booth.call(c, ...x), [ch, a]);
     const templates = await call('templates:list');
     assert.strictEqual(templates.length, 4, 'four starter templates installed');
+    const stripsT = templates.find((t) => t.layout === 'strip');
+    const singleT = templates.find((t) => t.layout === 'single');
     const ev = await call('events:create', { name: 'Test Wedding', date: '2026-12-31', hashtag: 'TestLove', templateIds: templates.map((t) => t.id) });
+    assert.strictEqual(ev.templateIds.length, 1, 'an event keeps only one package layout');
+    await call('events:update', ev.id, { templateIds: [stripsT.id] });
     await call('events:activate', ev.id);
     await call('config:set', { flow: { countdownSec: 1, firstCountdownSec: 1, betweenShotsSec: 0.3, thankYouSec: 4 }, printer: { demoSecondsPerPrint: 2 }, sharing: { wifiName: 'PhotoBooth', wifiPassword: 'smile1234' } });
     await call('app:setLive', true);
@@ -56,12 +60,9 @@ async function main() {
     await sleep(600);
     await guest.screenshot({ path: path.join(OUT, '02-attract.png') });
 
-    // ---- session 1: choose the strips layout (key 2), shoot 3 photos, print
+    // ---- session 1: the event's package is the strips layout: Space goes straight to shooting 3 photos
     await guest.keyboard.press('Space');
-    await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-choose.active')), 5000, 'choose screen');
-    await sleep(900);
-    await guest.screenshot({ path: path.join(OUT, '03-choose.png') });
-    await guest.keyboard.press('Digit2');
+    assert.ok(await guest.evaluate(() => !document.querySelector('#screen-choose')), 'no layout choice screen for guests');
     await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-shoot.active')), 5000, 'shoot screen');
     await sleep(1500);
     await guest.screenshot({ path: path.join(OUT, '04-shoot.png') });
@@ -111,11 +112,9 @@ async function main() {
 
     // ---- session 2: single layout, retake once, then let review time out (auto print)
     await call('config:set', { flow: { reviewTimeoutSec: 2 } });
-    await sleep(700);
+    await call('events:update', ev.id, { templateIds: [singleT.id] }); // operator switches the package
+    await sleep(1200);
     await guest.keyboard.press('Enter');
-    await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-choose.active')), 5000, 'choose screen 2');
-    await sleep(600);
-    await guest.keyboard.press('Digit1');
     await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-review.active')), 20000, 'review 2');
     await sleep(600);
     await guest.keyboard.press('KeyR');

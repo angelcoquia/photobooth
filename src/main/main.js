@@ -193,7 +193,7 @@ function pushState() {
 async function setLive(live) {
   const ev = activeEvent();
   if (live && !ev) throw new Error('Choose or create an event first');
-  if (live && (!ev.templateIds || !ev.templateIds.length)) throw new Error('Select at least one template for this event');
+  if (live && (!ev.templateIds || !ev.templateIds.length)) throw new Error('Choose the layout (package) for this event first');
   appState.live = !!live;
   appState.paused = false;
   saveState();

@@ -29,7 +29,7 @@ export async function render(root, ctx) {
       <button class="btn" id="ev-folder">Open folder</button>
       <button class="btn danger" id="ev-del">Delete</button>
     </div>
-    <div class="steps">${['1 Details', '2 Layouts', '3 Theme', '4 Paper & printing', '5 Go live'].map((s, i) => `<span class="step ${i === 0 || (i === 1 && ev.templateIds.length) ? 'done' : ''}">${s}</span>`).join('')}</div>
+    <div class="steps">${['1 Details', '2 Package layout', '3 Theme', '4 Paper & printing', '5 Go live'].map((s, i) => `<span class="step ${i === 0 || (i === 1 && ev.templateIds.length) ? 'done' : ''}">${s}</span>`).join('')}</div>
     <div class="stack" id="ev-form">
       <div class="panel">
         <h2>1 · Details</h2>
@@ -40,8 +40,8 @@ export async function render(root, ctx) {
         </div>
       </div>
       <div class="panel">
-        <h2>2 · Layouts guests can choose <span class="spacer"></span><button class="btn sm" id="ev-tpl-manage">Manage templates</button></h2>
-        <p class="muted small" style="margin-bottom:10px">Click to enable/disable. The number shows the order on the guest screen. With one layout, guests skip the "choose" screen.</p>
+        <h2>2 · Package layout <span class="spacer"></span><button class="btn sm" id="ev-tpl-manage">Manage templates</button></h2>
+        <p class="muted small" style="margin-bottom:10px">Pick the one layout the client booked (number of photos per print). Every guest gets this layout; they can't change it.</p>
         <div class="tpl-pick" id="tpl-pick"></div>
       </div>
       <div class="panel">
@@ -202,12 +202,13 @@ async function renderTemplatePicker(ev, templates) {
       const idx = ev.templateIds.indexOf(t.id);
       const card = document.createElement('div');
       card.className = `card selectable${idx >= 0 ? ' selected' : ''}`;
-      card.innerHTML = `${idx >= 0 ? `<div class="order-badge">${idx + 1}</div>` : ''}<div class="thumb"><img></div><div class="body"><b>${esc(t.name)}</b><span class="muted small">${t.shots} photo${t.shots === 1 ? '' : 's'} · ${t.width}x${t.height}</span></div>`;
+      card.innerHTML = `${idx >= 0 ? '<div class="order-badge">✓</div>' : ''}<div class="thumb"><img></div><div class="body"><b>${esc(t.name)}</b><span class="muted small">${t.shots} photo${t.shots === 1 ? '' : 's'} · ${t.width}x${t.height}</span></div>`;
       const img = card.querySelector('img');
       if (thumbs.has(t.id + t.updatedAt)) img.src = thumbs.get(t.id + t.updatedAt);
       else compose(t, [], { event: ev, placeholders: true }).then((c) => { const u = c.toDataURL('image/jpeg', 0.7); thumbs.set(t.id + t.updatedAt, u); img.src = u; });
       card.addEventListener('click', async () => {
-        const ids = idx >= 0 ? ev.templateIds.filter((x) => x !== t.id) : [...ev.templateIds, t.id];
+        if (idx >= 0) return; // already the package layout
+        const ids = [t.id];
         const updated = await call('events:update', ev.id, { templateIds: ids });
         ev.templateIds = updated.templateIds;
         draw();
@@ -227,7 +228,7 @@ async function newEvent(root, ctx) {
     body: `${field('Event name', '<input class="inp" id="ne-name" placeholder="Anna & Ben\'s Wedding">')}
            ${field('Date', `<input class="inp" type="date" id="ne-date" value="${iso}">`)}
            ${field('Hashtag (optional)', '<input class="inp" id="ne-tag" placeholder="#AnnaAndBen">')}
-           ${field('Copy theme & layouts from', `<select class="inp" id="ne-copy"><option value="">Neutral defaults</option>${(await call('events:list')).map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>`)}`,
+           ${field('Copy theme & layout from', `<select class="inp" id="ne-copy"><option value="">Neutral defaults</option>${(await call('events:list')).map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>`)}`,
     buttons: [{ label: 'Cancel', value: null }, {
       label: 'Create', primary: true,
       value: (b) => ({ name: b.querySelector('#ne-name').value.trim(), date: b.querySelector('#ne-date').value, hashtag: b.querySelector('#ne-tag').value.trim(), copy: b.querySelector('#ne-copy').value }),

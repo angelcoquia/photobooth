@@ -66,7 +66,8 @@ class EventStore extends EventEmitter {
     ev.theme = deepMerge(DEFAULT_THEME, ev.theme || {});
     ev.consumables = deepMerge(DEFAULT_CONSUMABLES, ev.consumables || {});
     ev.stats = { sessions: 0, prints: 0, ...(ev.stats || {}) };
-    ev.templateIds = ev.templateIds || [];
+    // One layout per event (the booked package). Older events with several keep the first.
+    ev.templateIds = (ev.templateIds || []).slice(0, 1);
     ev.printLimit = Number(ev.printLimit) || 0;
     return ev;
   }

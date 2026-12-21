@@ -9,7 +9,7 @@ Print this and tick it off. Allow **45 minutes** for setup at the venue.
 - [ ] Laptop charger, power strip, extension cord.
 - [ ] Paper: enough KP-108IN packs (1 sheet per session + 10%). Ink cassettes match the paper packs.
 - [ ] Cables: camera USB, SELPHY USB, HDMI for the guest monitor, (X-A3) micro-HDMI + capture card, spare of each.
-- [ ] Open PhotoBooth > admin (Ctrl+Shift+A) > **Event setup**: new event, name/date/hashtag, layouts, theme, logo.
+- [ ] Open PhotoBooth > admin (Ctrl+Shift+A) > **Event setup**: new event, name/date/hashtag, **package layout** (photos per print, as booked), theme, logo.
 - [ ] Templates: open each one in the editor, press **Preview print**, check the text and the logo.
 - [ ] Do **2-3 complete test sessions** with the real camera and printer. Check the prints in daylight.
 - [ ] *Settings > System*: admin PIN changed from 1234.
