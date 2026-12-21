@@ -1,4 +1,4 @@
-// Guest kiosk flow: attract -> countdown/capture xN -> review -> print/share -> thank you.
+// Guest kiosk flow: attract -> (choose layout) -> countdown/capture xN -> review -> print/share -> thank you.
 // Every step is keyboard driven (with on-screen key hints) and also works with mouse clicks.
 // Nothing here may throw to the guest: errors become friendly messages and the booth recovers.
 import { CameraClient } from '../shared/camera-client.js';
@@ -19,6 +19,7 @@ let current = null; // current screen name
 let screenSince = 0;
 let flowToken = 0; // bumps to cancel any running async flow
 let session = null; // { id, token, template, shots: [] , retakesUsed, printInfo }
+let chooseIndex = 0;
 let idleTimer = null;
 let reviewTimer = null;
 let doneTimer = null;
@@ -93,7 +94,7 @@ async function loadEventStuff() {
   lastEventSig = sig;
   await applyTheme(ev);
   allTemplates = await booth.call('templates:list').catch(() => []);
-  eventTemplates = ev ? ev.templateIds.map((id) => allTemplates.find((t) => t.id === id)).filter(Boolean) : [];
+  eventTemplates = ev ? window.BoothPackage.packageTemplates(ev.templateIds.map((id) => allTemplates.find((t) => t.id === id))) : [];
   previews = new Map();
   renderAttract();
   // pre-render layout previews in the background
@@ -121,6 +122,7 @@ function updateKeyHints() {
   $('btn-print-key').textContent = shut;
   $('done-key').textContent = shut;
   $('btn-retake-key').textContent = keyLabel(cfg.flow.retakeKey || 'KeyR');
+  $('choose-hints').innerHTML = `<span><kbd>←</kbd><kbd>→</kbd> choose</span><span><kbd>${shut}</kbd> select</span><span><kbd>${keyLabel(cfg.flow.cancelKey || 'Escape')}</kbd> back</span>`;
 }
 
 function updateAttractReady() {
@@ -184,10 +186,50 @@ function goAttract() {
 async function startSession() {
   if (!live() || appState.paused) return;
   if (!cameraReady()) { toast('One moment, the camera is getting ready…'); return; }
-  // Each event has exactly one layout (the package booked by the client): no guest choice.
-  if (!eventTemplates.length) { toast('No layout set for this event'); return; }
+  if (!eventTemplates.length) { toast('No layouts enabled for this event'); return; }
   sound.beep(700, 80);
-  beginSession(eventTemplates[0]);
+  if (eventTemplates.length > 1) goChoose();
+  else beginSession(eventTemplates[0]);
+}
+
+function goChoose() {
+  chooseIndex = 0;
+  const box = $('layouts');
+  box.innerHTML = '';
+  box.style.setProperty('--n', String(Math.max(1, eventTemplates.length)));
+  eventTemplates.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'layout-card';
+    card.dataset.index = i;
+    const img = document.createElement('img');
+    img.src = previews.get(t.id) || '';
+    if (!img.src) compose(t, [], { event: appState.event, placeholders: true }).then((c) => { img.src = c.toDataURL('image/jpeg', 0.8); });
+    card.append(img);
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = t.name;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${t.shots} photo${t.shots === 1 ? '' : 's'}`;
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.innerHTML = `<kbd>${i + 1}</kbd>`;
+    card.append(name, meta, num);
+    card.addEventListener('click', () => { chooseIndex = i; highlightChoice(); confirmChoice(); });
+    box.append(card);
+  });
+  highlightChoice();
+  show('choose');
+  armIdle(cfg.flow.sessionTimeoutSec, goAttract);
+}
+
+function highlightChoice() {
+  document.querySelectorAll('.layout-card').forEach((c, i) => c.classList.toggle('selected', i === chooseIndex));
+}
+
+function confirmChoice() {
+  const t = eventTemplates[chooseIndex];
+  if (t) beginSession(t);
 }
 
 async function beginSession(template) {
@@ -520,6 +562,16 @@ document.addEventListener('keydown', (e) => {
     case 'attract':
       if (isShutter(code)) startSession();
       break;
+    case 'choose': {
+      armIdle(cfg.flow.sessionTimeoutSec, goAttract);
+      const n = eventTemplates.length;
+      if (code === 'ArrowRight' || code === 'ArrowDown') { chooseIndex = (chooseIndex + 1) % n; highlightChoice(); sound.beep(600, 40); }
+      else if (code === 'ArrowLeft' || code === 'ArrowUp') { chooseIndex = (chooseIndex - 1 + n) % n; highlightChoice(); sound.beep(600, 40); }
+      else if (/^(Digit|Numpad)[1-9]$/.test(code)) { const k = Number(code.slice(-1)) - 1; if (k < n) { chooseIndex = k; highlightChoice(); confirmChoice(); } }
+      else if (isShutter(code)) confirmChoice();
+      else if (cancel) goAttract();
+      break;
+    }
     case 'shoot':
       if (cancel) goAttract();
       break;

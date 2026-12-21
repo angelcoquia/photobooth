@@ -47,7 +47,7 @@ This builds `dist\PhotoBooth Setup x.y.z.exe` (installer) and a portable `.exe`.
 ### First start
 - The admin panel opens with **Ctrl+Shift+A**. The default PIN is **1234**; change it in *Settings > System*.
 - Run the setup in this order:
-  1. *Event setup*: create the event (name, date, hashtag), pick the **package layout** (the one layout the client booked), theme and logo.
+  1. *Event setup*: create the event (name, date, hashtag), pick the **package layout** (see below), theme and logo.
   2. *Settings > Camera*.
   3. *Settings > Printer*.
   4. *Settings > Display*.
@@ -158,10 +158,14 @@ Phones may say "no internet" on the hotspot. Tell guests to **stay connected** (
 
 - **Guest flow:**
   1. Start screen: press Space or Enter.
-  2. Countdown and photos. Guests don't choose a layout: every session uses the event's package layout.
-  3. Review: **R** to retake, **Space** to print.
-  4. "Done" screen with QR codes.
-  5. Back to the start screen.
+  2. *Only for 3- or 4-photo packages with 2+ layouts on:* "Choose your layout" (arrows or 1-4, then Space).
+  3. Countdown and photos.
+  4. Review: **R** to retake, **Space** to print.
+  5. "Done" screen with QR codes.
+  6. Back to the start screen.
+- **Package layout** (*Event setup > 2*): choose **Photos per print** as booked by the client.
+  - **1 or 2 photos:** pick one layout. Guests never choose.
+  - **3 or 4 photos:** click every layout guests may pick from (e.g. Photo Strips + 3-Up). One layout on means no choice screen. All options have the same number of photos, so the package is always respected.
 - **Admin** (Ctrl+Shift+A, PIN):
   - **Dashboard:** status, print queue, paper/ink, go live / pause.
   - **Event setup:** wizard.

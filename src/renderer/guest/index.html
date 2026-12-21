@@ -38,6 +38,15 @@
     </div>
   </section>
 
+  <!-- choose layout -->
+  <section class="screen" id="screen-choose">
+    <div class="screen-head">
+      <h2 class="title">Choose your layout</h2>
+    </div>
+    <div class="layouts" id="layouts"></div>
+    <div class="keyhints" id="choose-hints"><span><kbd>←</kbd><kbd>→</kbd> choose</span><span><kbd>SPACE</kbd> select</span><span><kbd>ESC</kbd> back</span></div>
+  </section>
+
   <!-- shooting -->
   <section class="screen" id="screen-shoot">
     <div class="shoot-head">
@@ -107,6 +116,7 @@
   <div id="toast" hidden></div>
   <div id="operator-status" title="Operator status"></div>
 
+  <script src="../shared/package.js"></script>
   <script type="module" src="./guest.js"></script>
 </body>
 </html>

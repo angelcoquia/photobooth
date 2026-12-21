@@ -50,9 +50,14 @@ async function main() {
     assert.strictEqual(templates.length, 4, 'four starter templates installed');
     const stripsT = templates.find((t) => t.layout === 'strip');
     const singleT = templates.find((t) => t.layout === 'single');
-    const ev = await call('events:create', { name: 'Test Wedding', date: '2026-12-31', hashtag: 'TestLove', templateIds: templates.map((t) => t.id) });
-    assert.strictEqual(ev.templateIds.length, 1, 'an event keeps only one package layout');
-    await call('events:update', ev.id, { templateIds: [stripsT.id] });
+    const threeT = templates.find((t) => t.layout === 'threeup');
+    const gridT = templates.find((t) => t.layout === 'grid');
+    const ev = await call('events:create', { name: 'Test Wedding', date: '2026-12-31', hashtag: 'TestLove', templateIds: [singleT.id, stripsT.id] });
+    assert.deepStrictEqual(ev.templateIds, [singleT.id], '1-photo package: one layout only, no guest choice');
+    let upd = await call('events:update', ev.id, { templateIds: [gridT.id, stripsT.id] });
+    assert.deepStrictEqual(upd.templateIds, [gridT.id], 'a package never mixes photo counts');
+    upd = await call('events:update', ev.id, { templateIds: [stripsT.id, threeT.id] });
+    assert.deepStrictEqual(upd.templateIds, [stripsT.id, threeT.id], '3-photo package can offer two designs');
     await call('events:activate', ev.id);
     await call('config:set', { flow: { countdownSec: 1, firstCountdownSec: 1, betweenShotsSec: 0.3, thankYouSec: 4 }, printer: { demoSecondsPerPrint: 2 }, sharing: { wifiName: 'PhotoBooth', wifiPassword: 'smile1234' } });
     await call('app:setLive', true);
@@ -60,9 +65,13 @@ async function main() {
     await sleep(600);
     await guest.screenshot({ path: path.join(OUT, '02-attract.png') });
 
-    // ---- session 1: the event's package is the strips layout: Space goes straight to shooting 3 photos
+    // ---- session 1: 3-photo package with Strips + 3-Up: guest chooses Strips (key 1)
     await guest.keyboard.press('Space');
-    assert.ok(await guest.evaluate(() => !document.querySelector('#screen-choose')), 'no layout choice screen for guests');
+    await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-choose.active')), 5000, 'choose screen');
+    assert.strictEqual(await guest.evaluate(() => document.querySelectorAll('.layout-card').length), 2, 'only the package designs are offered');
+    await sleep(900);
+    await guest.screenshot({ path: path.join(OUT, '03-choose.png') });
+    await guest.keyboard.press('Digit1');
     await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-shoot.active')), 5000, 'shoot screen');
     await sleep(1500);
     await guest.screenshot({ path: path.join(OUT, '04-shoot.png') });
@@ -112,9 +121,10 @@ async function main() {
 
     // ---- session 2: single layout, retake once, then let review time out (auto print)
     await call('config:set', { flow: { reviewTimeoutSec: 2 } });
-    await call('events:update', ev.id, { templateIds: [singleT.id] }); // operator switches the package
+    await call('events:update', ev.id, { templateIds: [singleT.id] }); // 1-photo package: no choice screen
     await sleep(1200);
     await guest.keyboard.press('Enter');
+    await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-shoot.active')), 5000, 'straight to shooting');
     await waitFor(() => guest.evaluate(() => !!document.querySelector('#screen-review.active')), 20000, 'review 2');
     await sleep(600);
     await guest.keyboard.press('KeyR');

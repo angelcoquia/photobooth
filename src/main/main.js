@@ -15,6 +15,7 @@ const logger = require('./logger');
 const { Config } = require('./config');
 const { EventStore } = require('./events');
 const { TemplateStore } = require('./templates');
+const { packageTemplates } = require('../renderer/shared/package.js');
 const { CameraManager } = require('./camera');
 const { PrintQueue, FILE_PRINTER } = require('./printer/queue');
 const { WindowsPrinter } = require('./printer/drivers');
@@ -442,11 +443,20 @@ function registerIpc() {
   // ---- events
   handle('events:list', () => events.list().map(decorateEvent));
   handle('events:get', (id) => decorateEvent(events.get(id)));
+  // Keep an event's layouts within its package: one photo count; a choice only for 3/4-photo packages.
+  async function packageIds(ids) {
+    const list = await Promise.all((ids || []).map((id) => templates.get(id).catch(() => null)));
+    return packageTemplates(list).map((t) => t.id);
+  }
   handle('events:create', async (data) => {
+    if (data && data.templateIds) data = { ...data, templateIds: await packageIds(data.templateIds) };
     const ev = await events.create(data);
     return decorateEvent(ev);
   });
-  handle('events:update', async (id, patch) => { const ev = await events.update(id, patch); pushState(); return decorateEvent(ev); });
+  handle('events:update', async (id, patch) => {
+    if (patch && patch.templateIds) patch = { ...patch, templateIds: await packageIds(patch.templateIds) };
+    const ev = await events.update(id, patch); pushState(); return decorateEvent(ev);
+  });
   handle('events:delete', async (id) => {
     if (appState.activeEventId === id) { appState.activeEventId = null; appState.live = false; saveState(); applyPowerBlock(); }
     await events.remove(id);

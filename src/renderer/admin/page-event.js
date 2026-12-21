@@ -41,7 +41,8 @@ export async function render(root, ctx) {
       </div>
       <div class="panel">
         <h2>2 · Package layout <span class="spacer"></span><button class="btn sm" id="ev-tpl-manage">Manage templates</button></h2>
-        <p class="muted small" style="margin-bottom:10px">Pick the one layout the client booked (number of photos per print). Every guest gets this layout; they can't change it.</p>
+        <div class="row" style="margin-bottom:8px"><span class="label">Photos per print</span><div class="seg" id="pkg-shots"></div></div>
+        <p class="muted small" id="pkg-hint" style="margin-bottom:10px"></p>
         <div class="tpl-pick" id="tpl-pick"></div>
       </div>
       <div class="panel">
@@ -196,21 +197,45 @@ function renderPreview(ev) {
 
 async function renderTemplatePicker(ev, templates) {
   const box = $('#tpl-pick');
+  const { CHOICE_SHOTS } = window.BoothPackage;
+  const counts = [...new Set(templates.map((t) => t.shots).filter((n) => n > 0))].sort((x, y) => x - y);
+  const firstSel = templates.find((t) => t.id === ev.templateIds[0]);
+  let shots = firstSel ? firstSel.shots : counts[0];
+  const save = async (ids) => {
+    const updated = await call('events:update', ev.id, { templateIds: ids });
+    ev.templateIds = updated.templateIds;
+  };
   const draw = () => {
+    const choice = CHOICE_SHOTS.includes(shots);
+    $('#pkg-shots').innerHTML = counts.map((n) => `<button class="btn sm${n === shots ? ' primary' : ''}" data-n="${n}">${n} photo${n === 1 ? '' : 's'}</button>`).join('');
+    for (const b of $$('#pkg-shots [data-n]')) {
+      b.addEventListener('click', async () => {
+        const n = Number(b.dataset.n);
+        if (n === shots) return;
+        shots = n;
+        const first = templates.find((t) => t.shots === n); // pick a layout so the event is never without one
+        await save(first ? [first.id] : []);
+        draw();
+      });
+    }
+    $('#pkg-hint').textContent = choice
+      ? `Click to switch layouts on or off. With 2 or more on, guests choose between them on the "Choose your layout" screen (the number is the order). Every option has ${shots} photos.`
+      : `Pick the one layout for this package. Guests don't choose: every session uses it. (Guests can only choose for 3- or 4-photo packages.)`;
     box.innerHTML = '';
-    for (const t of templates) {
+    for (const t of templates.filter((x) => x.shots === shots)) {
       const idx = ev.templateIds.indexOf(t.id);
       const card = document.createElement('div');
       card.className = `card selectable${idx >= 0 ? ' selected' : ''}`;
-      card.innerHTML = `${idx >= 0 ? '<div class="order-badge">✓</div>' : ''}<div class="thumb"><img></div><div class="body"><b>${esc(t.name)}</b><span class="muted small">${t.shots} photo${t.shots === 1 ? '' : 's'} · ${t.width}x${t.height}</span></div>`;
+      card.innerHTML = `${idx >= 0 ? `<div class="order-badge">${choice ? idx + 1 : '✓'}</div>` : ''}<div class="thumb"><img></div><div class="body"><b>${esc(t.name)}</b><span class="muted small">${t.shots} photo${t.shots === 1 ? '' : 's'} · ${t.width}x${t.height}</span></div>`;
       const img = card.querySelector('img');
       if (thumbs.has(t.id + t.updatedAt)) img.src = thumbs.get(t.id + t.updatedAt);
       else compose(t, [], { event: ev, placeholders: true }).then((c) => { const u = c.toDataURL('image/jpeg', 0.7); thumbs.set(t.id + t.updatedAt, u); img.src = u; });
       card.addEventListener('click', async () => {
-        if (idx >= 0) return; // already the package layout
-        const ids = [t.id];
-        const updated = await call('events:update', ev.id, { templateIds: ids });
-        ev.templateIds = updated.templateIds;
+        let ids;
+        if (!choice) { if (idx >= 0) return; ids = [t.id]; }
+        else if (idx >= 0) { if (ev.templateIds.length === 1) { toast('Keep at least one layout on', 'error'); return; } ids = ev.templateIds.filter((x) => x !== t.id); }
+        else ids = [...ev.templateIds, t.id];
+        await save(ids);
         draw();
       });
       box.append(card);
