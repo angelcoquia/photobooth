@@ -4,7 +4,7 @@ Print this and tick it off. Allow **45 minutes** for setup at the venue.
 
 ## The day before (at the studio)
 
-- [ ] Charge **all** camera batteries (D5000: EN-EL9a; X-A3: NP-W126S). Pack the spares. Better still, pack the AC dummy batteries.
+- [ ] Charge **all** camera batteries (D5000: EN-EL9a; X-A3: NP-W126S). Pack at least **2 charged spares per camera**.
 - [ ] Laptop: Windows updates done and restarted. *Settings > Windows Update > Pause updates* for 1 week (no surprise reboots).
 - [ ] Laptop charger, power strip, extension cord.
 - [ ] Paper: enough KP-108IN packs (1 sheet per session + 10%). Ink cassettes match the paper packs.
@@ -19,7 +19,7 @@ Print this and tick it off. Allow **45 minutes** for setup at the venue.
 
 ### Power and placement
 - [ ] Laptop on AC power. *Windows: Settings > System > Power*: "When plugged in, turn off screen / sleep" = **Never**.
-- [ ] Camera on AC power (dummy battery), or a **fresh battery inserted**.
+- [ ] A **fresh, fully charged battery** in the camera; spares charged and within reach of the booth.
 - [ ] SELPHY on a flat, stable surface with **10 cm free behind it**. Paper goes in and out the back while it prints.
 
 ### Camera
