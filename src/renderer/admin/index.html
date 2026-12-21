@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' booth:; img-src 'self' booth: data: blob:; style-src 'self' 'unsafe-inline' booth:; font-src 'self' booth: data:; media-src 'self' blob: mediastream:; script-src 'self' booth:; connect-src 'self' booth:">
+  <title>PhotoBooth Admin</title>
+  <link rel="stylesheet" href="booth://local/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <div id="lock">
+    <div class="lock-card">
+      <div class="lock-title">PhotoBooth Admin</div>
+      <div class="lock-sub">Enter PIN</div>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <div class="lock-err" id="pin-err"></div>
+      <div class="lock-actions">
+        <button class="btn" id="lock-cancel">Back to booth</button>
+        <button class="btn primary" id="lock-ok">Unlock</button>
+      </div>
+      <div class="lock-hint" id="pin-default-hint" hidden>Default PIN is 1234. Change it in Settings &gt; System.</div>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <aside id="nav">
+      <div class="brand">PhotoBooth</div>
+      <button data-page="dashboard" class="active">Dashboard</button>
+      <button data-page="event">Event setup</button>
+      <button data-page="templates">Templates</button>
+      <button data-page="gallery">Gallery</button>
+      <button data-page="settings">Settings</button>
+      <button data-page="help">Help &amp; logs</button>
+      <div class="nav-spacer"></div>
+      <button id="btn-back" class="nav-back">Back to booth <span class="kbd">Esc</span></button>
+    </aside>
+    <main id="page"></main>
+  </div>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

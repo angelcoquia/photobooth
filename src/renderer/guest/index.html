@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' booth:; img-src 'self' booth: data: blob:; style-src 'self' 'unsafe-inline' booth:; font-src 'self' booth: data:; media-src 'self' blob: mediastream:; script-src 'self' booth:; connect-src 'self' booth:">
+  <title>PhotoBooth</title>
+  <link rel="stylesheet" href="booth://local/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./guest.css">
+</head>
+<body class="no-cursor-idle">
+  <div id="bg"></div>
+
+  <!-- not set up / not live (operator-facing, neutral) -->
+  <section class="screen" id="screen-setup">
+    <div class="center-stack">
+      <div class="eyebrow">PhotoBooth</div>
+      <h1 class="title">Booth is not live yet</h1>
+      <p class="lead">Operator: press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> to open the admin panel.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-paused">
+    <div class="center-stack">
+      <h1 class="title">We'll be right back</h1>
+      <p class="lead">The booth is taking a short break.</p>
+    </div>
+  </section>
+
+  <!-- attract -->
+  <section class="screen" id="screen-attract">
+    <div class="center-stack">
+      <img id="attract-logo" class="logo" alt="" hidden>
+      <div class="eyebrow" id="attract-subtitle">Photo Booth</div>
+      <h1 class="title huge" id="attract-title">Welcome</h1>
+      <div class="date-line" id="attract-date"></div>
+      <button class="cta pulse" id="attract-start" data-action="start"><span id="attract-hint">Press SPACE to start</span></button>
+      <div class="hint-small" id="attract-wait" hidden>One moment, the camera is getting ready…</div>
+    </div>
+  </section>
+
+  <!-- choose layout -->
+  <section class="screen" id="screen-choose">
+    <div class="screen-head">
+      <h2 class="title">Choose your layout</h2>
+    </div>
+    <div class="layouts" id="layouts"></div>
+    <div class="keyhints" id="choose-hints"><span><kbd>←</kbd><kbd>→</kbd> choose</span><span><kbd>SPACE</kbd> select</span><span><kbd>ESC</kbd> back</span></div>
+  </section>
+
+  <!-- shooting -->
+  <section class="screen" id="screen-shoot">
+    <div class="shoot-head">
+      <div class="shot-counter" id="shot-counter">Photo 1 of 3</div>
+    </div>
+    <div class="preview-wrap" id="preview-wrap">
+      <div class="preview-frame" id="preview-frame">
+        <canvas id="preview"></canvas>
+        <div class="countdown" id="countdown"></div>
+        <div class="preview-msg" id="preview-msg" hidden></div>
+      </div>
+    </div>
+    <div class="filmstrip" id="filmstrip"></div>
+  </section>
+
+  <!-- processing -->
+  <section class="screen" id="screen-processing">
+    <div class="center-stack">
+      <div class="spinner"></div>
+      <h2 class="title">Creating your photo…</h2>
+    </div>
+  </section>
+
+  <!-- review -->
+  <section class="screen" id="screen-review">
+    <div class="review-layout">
+      <div class="review-photo-wrap"><img id="review-img" class="review-photo" alt="Your photo"></div>
+      <div class="review-side">
+        <h2 class="title">Looking good!</h2>
+        <p class="lead" id="review-note"></p>
+        <div class="review-actions">
+          <button class="cta" id="btn-print" data-action="print"><span id="btn-print-label">Print</span><kbd id="btn-print-key">SPACE</kbd></button>
+          <button class="ghost" id="btn-retake" data-action="retake"><span>Retake</span><kbd id="btn-retake-key">R</kbd></button>
+        </div>
+        <div class="timeout-bar"><div id="review-timeout"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- thank you / share -->
+  <section class="screen" id="screen-done">
+    <div class="done-layout">
+      <div class="done-text">
+        <h1 class="title huge" id="done-title">Thank you!</h1>
+        <p class="lead" id="done-text"></p>
+        <p class="print-status" id="print-status"></p>
+        <button class="ghost small" data-action="finish"><span>Done</span><kbd id="done-key">SPACE</kbd></button>
+      </div>
+      <div class="qr-card" id="qr-card" hidden>
+        <img id="qr-img" alt="QR code">
+        <div class="qr-label">Scan to download</div>
+        <div class="qr-sub">Join Wi-Fi <b id="qr-wifi"></b> first</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- guest-safe error -->
+  <section class="screen" id="screen-error">
+    <div class="center-stack">
+      <h2 class="title">One moment…</h2>
+      <p class="lead" id="error-text">Something went wrong.</p>
+      <div class="keyhints"><span><kbd>SPACE</kbd> try again</span><span><kbd>ESC</kbd> start over</span></div>
+    </div>
+  </section>
+
+  <div id="flash"></div>
+  <div id="toast" hidden></div>
+  <div id="operator-status" title="Operator status"></div>
+
+  <script type="module" src="./guest.js"></script>
+</body>
+</html>

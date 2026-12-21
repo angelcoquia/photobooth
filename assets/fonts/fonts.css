@@ -1,0 +1,15 @@
+/* Bundled offline fonts (SIL Open Font License) */
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; src: url('./CormorantGaramond-400.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600; src: url('./CormorantGaramond-600.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'DM Serif Display'; font-style: normal; font-weight: 400; src: url('./DMSerifDisplay-400.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Dancing Script'; font-style: normal; font-weight: 600; src: url('./DancingScript-600.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; src: url('./GreatVibes-400.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; src: url('./Inter-400.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; src: url('./Inter-600.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 800; src: url('./Inter-800.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 300; src: url('./Montserrat-300.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 500; src: url('./Montserrat-500.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 700; src: url('./Montserrat-700.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; src: url('./PlayfairDisplay-400i.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400; src: url('./PlayfairDisplay-400.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; src: url('./PlayfairDisplay-700.ttf') format('truetype'); font-display: block; }

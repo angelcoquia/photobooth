@@ -1,0 +1,2 @@
+Fonts in this folder are from Google Fonts and licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Families: Inter, Montserrat, Playfair Display, Cormorant Garamond, DM Serif Display, Great Vibes, Dancing Script.

@@ -1,0 +1,79 @@
+{
+  "name": "photobooth",
+  "productName": "PhotoBooth",
+  "version": "1.0.0",
+  "description": "Offline event photobooth for Windows (Nikon DSLR, HDMI capture, webcam, Canon SELPHY printing)",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "start:windowed": "electron . --windowed",
+    "demo": "electron . --windowed --demo",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node test/e2e/run-e2e.js",
+    "assets": "electron scripts/generate-assets.js",
+    "dist": "electron-builder --win nsis portable",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "build": {
+    "appId": "studio.photobooth.app",
+    "productName": "PhotoBooth",
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/starter-templates",
+        "to": "starter-templates"
+      },
+      {
+        "from": "assets/sizing-guides",
+        "to": "sizing-guides"
+      },
+      {
+        "from": "docs",
+        "to": "docs"
+      },
+      {
+        "from": "README.md",
+        "to": "docs/README.md"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.photography"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "yazl": "^3.3.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "author": "PhotoBooth"
+}

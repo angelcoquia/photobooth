@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "id": "starter-single",
+  "name": "Classic Single",
+  "layout": "single",
+  "description": "One large photo, event name and date below.",
+  "width": 1800,
+  "height": 1200,
+  "background": "#fbfaf7",
+  "overlay": "overlay.png",
+  "shots": 1,
+  "slots": [
+    {
+      "id": "slot1",
+      "layer": "below",
+      "focusX": 0.5,
+      "focusY": 0.5,
+      "zoom": 1,
+      "radius": 0,
+      "rotation": 0,
+      "x": 60,
+      "y": 60,
+      "w": 1680,
+      "h": 900,
+      "shot": 0
+    }
+  ],
+  "texts": [
+    {
+      "id": "text1",
+      "text": "",
+      "weight": "400",
+      "italic": false,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "maxWidth": 0,
+      "format": "long",
+      "kind": "eventName",
+      "x": 900,
+      "y": 1042,
+      "size": 78,
+      "align": "center",
+      "font": null,
+      "color": null
+    },
+    {
+      "id": "text2",
+      "text": "",
+      "weight": "600",
+      "italic": false,
+      "letterSpacing": 8,
+      "uppercase": true,
+      "maxWidth": 0,
+      "format": "long",
+      "kind": "date",
+      "x": 900,
+      "y": 1122,
+      "size": 30,
+      "align": "center",
+      "font": "Inter",
+      "color": null
+    },
+    {
+      "id": "text3",
+      "text": "",
+      "weight": "400",
+      "italic": false,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "maxWidth": 0,
+      "format": "long",
+      "kind": "hashtag",
+      "x": 900,
+      "y": 1166,
+      "size": 26,
+      "align": "center",
+      "font": "Inter",
+      "color": null
+    }
+  ],
+  "cutGuides": [],
+  "builtin": true
+}
